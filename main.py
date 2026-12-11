@@ -9,6 +9,8 @@ from io import StringIO
 class ConfigParserMultiOpt(configparser.RawConfigParser):
   def __init__(self):
     configparser.RawConfigParser.__init__(self, empty_lines_in_values=False, strict=False)
+    self._comment_prefixes = ('#', ';')
+    self._inline_comment_prefixes = ()
 
   def _read(self, fp, fpname):
     elements_added = set()
