@@ -143,7 +143,7 @@ def generate():
         d_name,
         d_name
     ))
-    output.write('/ip route add disabled=no distance=1 dst-address=0.0.0.0/0 gateway={} pref-src="" routing-table={} scope=30 suppress-hw-offload=no target-scope=10\n'.format(
+    output.write('/ip route add disabled=no distance=1 dst-address=0.0.0.0/0 gateway={} pref-src="" routing-table={} scope=30 target-scope=10\n'.format(
         d_name,
         d_name,
     ))
