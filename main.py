@@ -106,6 +106,8 @@ def generate():
     d_name = sys.argv[2]
     privatekey = config.get('Interface', 'PrivateKey')
     publickey = config.get('Peer', 'PublicKey')
+    presharedkey = config.get('Peer', 'PresharedKey', fallback='')
+    keepalive = config.get('Peer', 'PersistentKeepalive', fallback='')
     endpoint = config.get('Peer', 'Endpoint')
 
     address = str(config.get('Interface', 'Address')).replace(' ', '').replace('(', '').replace(')', '').replace("'", '')
@@ -119,12 +121,19 @@ def generate():
         privatekey
     ))
     output.write('/interface wireguard peers add allowed-address={} endpoint-address={} endpoint-port={} interface={} public-key="{}"\n'.format(
+    peer_cmd = '/interface wireguard peers add allowed-address={} endpoint-address={} endpoint-port={} interface={} public-key="{}"'.format(
         allowedips,
         socket.gethostbyname(endpoint.split(':')[0]),
         endpoint.split(':')[1],
         d_name,
         publickey,
     ))
+    )
+    if presharedkey:
+      peer_cmd += ' preshared-key="{}"'.format(presharedkey)
+    if keepalive:
+      peer_cmd += ' persistent-keepalive={}s'.format(keepalive) if keepalive.isdigit() else ' persistent-keepalive={}'.format(keepalive)
+    output.write(peer_cmd + '\n')
     for ip in address.split(","):
       if type(ipaddress.ip_address(ip.split('/')[0])) is ipaddress.IPv4Address:
         output.write('/ip address add address={} interface={} network={}\n'.format(
